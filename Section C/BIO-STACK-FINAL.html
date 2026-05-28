@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Stack Builder - Link Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/tabler-icons.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f7ff;
+            --bg-tertiary: #ede9fe;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        html[data-theme="dark"] {
+            --primary: #818cf8;
+            --primary-dark: #6366f1;
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --bg-tertiary: #0f172a;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --border: #374151;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            transform: rotate(20deg);
+        }
+
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.2s; }
+        .card:nth-child(4) { animation-delay: 0.3s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 1rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .avatar:hover { transform: scale(1.05); }
+
+        .profile-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-add:active { transform: translateY(0); }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .link-count {
+            display: inline-block;
+            background: var(--bg-secondary);
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .link-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .link-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .link-item:hover {
+            border-color: var(--primary);
+            background: var(--bg-primary);
+            transform: translateX(4px);
+        }
+
+        .link-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .link-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .link-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .link-url {
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: 'Courier New', monospace;
+            opacity: 0.8;
+        }
+
+        .btn-delete {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--danger);
+            background: transparent;
+            color: var(--danger);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+            margin-left: 1rem;
+            font-size: 18px;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .feedback {
+            font-size: 12px;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            animation: slideUp 0.3s ease;
+        }
+
+        .feedback.error { color: var(--danger); }
+        .feedback.success { color: var(--success); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 24px; }
+            .avatar { width: 80px; height: 80px; font-size: 40px; }
+            .profile-card h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div>
+                <h1>Bio-Stack</h1>
+                <p>✨ Build Your Link Hub</p>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                <i class="ti ti-sun" id="themeIcon"></i>
+            </button>
+        </header>
+
+        <section class="card profile-card">
+            <div class="avatar">👤</div>
+            <h2 id="profileName">Your Profile</h2>
+            <p id="profileTagline">Connect your social presence</p>
+        </section>
+
+        <section class="card">
+            <h3><i class="ti ti-plus"></i> Add New Link</h3>
+            
+            <div class="form-group">
+                <label for="linkTitle">Link Title</label>
+                <input type="text" id="linkTitle" placeholder="e.g., Instagram, Twitter, YouTube" maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="linkUrl">URL</label>
+                <input type="url" id="linkUrl" placeholder="e.g., https://instagram.com/yourname">
+                <div id="feedbackMsg"></div>
+            </div>
+
+            <button class="btn-add" id="addBtn">
+                <i class="ti ti-plus"></i> Add Link
+            </button>
+        </section>
+
+        <section class="card">
+            <h3>
+                <i class="ti ti-link"></i> Your Links
+                <span class="link-count" id="linkCount">0</span>
+            </h3>
+            <div class="link-list" id="linkList">
+                <div class="empty-state">
+                    <div class="empty-icon">🔗</div>
+                    <p>No links yet. Add your first one above!</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // DOM Elements
+        const titleInput = document.getElementById('linkTitle');
+        const urlInput = document.getElementById('linkUrl');
+        const addBtn = document.getElementById('addBtn');
+        const linkList = document.getElementById('linkList');
+        const linkCount = document.getElementById('linkCount');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+
+        const STORAGE_KEY = 'bioStackLinks';
+        const THEME_KEY = 'bioStackTheme';
+        let links = [];
+
+        // URL Validation
+        function isValidUrl(urlString) {
+            try {
+                new URL(urlString);
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // Save to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+            } catch (error) {
+                console.error('Error saving data:', error);
+            }
+        }
+
+        // Load from localStorage
+        function loadData() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    links = JSON.parse(savedData);
+                    renderLinks();
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                links = [];
+            }
+        }
+
+        // Load theme preference
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'ti ti-moon';
+            } else {
+                themeIcon.className = 'ti ti-sun';
+            }
+        }
+
+        // Add Link
+        function addLink() {
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+
+            feedbackMsg.innerHTML = '';
+
+            if (!title) {
+                showFeedback('Please enter a link title', 'error');
+                titleInput.focus();
+                return;
+            }
+
+            if (!url) {
+                showFeedback('Please enter a URL', 'error');
+                urlInput.focus();
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showFeedback('Invalid URL format. Example: https://instagram.com/username', 'error');
+                urlInput.focus();
+                return;
+            }
+
+            const newLink = {
+                id: Date.now(),
+                title: title,
+                url: url
+            };
+
+            links.push(newLink);
+            saveData();
+            renderLinks();
+
+            titleInput.value = '';
+            urlInput.value = '';
+            titleInput.focus();
+
+            showFeedback('✅ Link added successfully!', 'success');
+            setTimeout(() => { feedbackMsg.innerHTML = ''; }, 3000);
+        }
+
+        // Delete Link
+        function deleteLink(id) {
+            links = links.filter(link => link.id !== id);
+            saveData();
+            renderLinks();
+            showFeedback('Link deleted', 'success');
+            setTimeout(() => { feedbackMsg.innerHTML = ''; }, 2000);
+        }
+
+        // Render Links
+        function renderLinks() {
+            linkCount.textContent = links.length;
+
+            if (links.length === 0) {
+                linkList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔗</div>
+                        <p>No links yet. Add your first one above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            linkList.innerHTML = links.map(link => `
+                <div class="link-item">
+                    <div class="link-content">
+                        <div class="link-title">${escapeHtml(link.title)}</div>
+                        <div class="link-url">${escapeHtml(link.url)}</div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteLink(${link.id})" title="Delete">
+                        <i class="ti ti-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show Feedback
+        function showFeedback(message, type) {
+            const icon = type === 'success' ? 'ti-check' : 'ti-alert-circle';
+            feedbackMsg.innerHTML = `
+                <div class="feedback ${type}">
+                    <i class="ti ${icon}"></i>
+                    <span>${escapeHtml(message)}</span>
+                </div>
+            `;
+        }
+
+        // Toggle Theme
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+
+            if (newTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'ti ti-moon';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeIcon.className = 'ti ti-sun';
+            }
+
+            localStorage.setItem(THEME_KEY, newTheme);
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addLink);
+        themeToggle.addEventListener('click', toggleTheme);
+
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addBtn.click();
+            }
+        });
+
+        titleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                urlInput.focus();
+            }
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadData();
+            renderLinks();
+            titleInput.focus();
+        });
+    </script>
+</body>
+</html>
